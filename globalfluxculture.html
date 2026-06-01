@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Flux Culture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #0a0a0a;
+    --off-white: #e8e4dc;
+    --muted: #6b6660;
+    --accent: #c5d83f;
+    --mono: 'Space Mono', monospace;
+    --display: 'Orbitron', sans-serif;
+    --tech: 'Share Tech Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--off-white);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.6;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.75) 100%);
+    pointer-events: none;
+    z-index: 99;
+  }
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .logo-ring {
+    width: 190px;
+    height: 190px;
+    margin-bottom: 36px;
+  }
+  .logo-text-block { text-align: center; }
+  .logo-eyebrow {
+    font-family: var(--tech);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.55em;
+    display: block;
+    margin-bottom: 14px;
+    opacity: 0.8;
+    animation: fadeIn 1s 1.4s both;
+  }
+  /* Orbitron + dot-matrix punch effect matching the screenshot LED look */
+  .logo-wordmark {
+    display: block;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(40px, 7.5vw, 72px);
+    line-height: 0.92;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: transparent;
+    background-color: var(--accent);
+    background-image: radial-gradient(circle, var(--black) 36%, transparent 36%);
+    background-size: 4px 4px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: scanFlicker 1s 0.3s both;
+  }
+  .logo-wordmark-solid {
+    display: block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(13px, 2.2vw, 20px);
+    line-height: 1;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--off-white);
+    opacity: 0.45;
+    margin-top: 12px;
+    animation: fadeIn 1s 0.9s both;
+  }
+  .logo-sub {
+    font-family: var(--tech);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.5em;
+    display: block;
+    margin-top: 18px;
+    text-transform: uppercase;
+    animation: fadeIn 1s 1.4s both;
+  }
+  .tagline {
+    margin-top: 36px;
+    font-family: var(--tech);
+    font-size: clamp(10px, 1.3vw, 11px);
+    color: var(--muted);
+    letter-spacing: 0.22em;
+    text-align: center;
+    line-height: 2.2;
+    animation: fadeIn 1s 1.6s both;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s 2.2s forwards;
+  }
+  .scroll-hint span {
+    font-family: var(--tech);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: var(--accent);
+    opacity: 0.4;
+    animation: scrollPulse 2s 2.2s ease-in-out infinite;
+    transform-origin: top;
+  }
+  .contact {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+  }
+  .contact-inner {
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .contact-inner.visible { opacity: 1; transform: translateY(0); }
+  .contact-rule {
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    margin: 0 auto 48px;
+    opacity: 0.4;
+  }
+  .contact-label {
+    font-family: var(--tech);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .contact-enquiries {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(11px, 1.8vw, 14px);
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .contact-email {
+    font-family: var(--tech);
+    font-size: clamp(13px, 2vw, 17px);
+    color: var(--off-white);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid rgba(197,216,63,0.25);
+    padding-bottom: 4px;
+    transition: color 0.3s, border-color 0.3s;
+    display: inline-block;
+  }
+  .contact-email:hover { color: var(--accent); border-color: var(--accent); }
+  .contact-geo {
+    margin-top: 48px;
+    font-family: var(--tech);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    opacity: 0.5;
+  }
+  .section-divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--muted), transparent);
+    margin: 0 auto;
+    opacity: 0.15;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes scrollPulse {
+    0%,100% { transform: scaleY(1); opacity: 0.4; }
+    50%     { transform: scaleY(0.4); opacity: 0.1; }
+  }
+  @keyframes scanFlicker {
+    0%   { opacity: 0; }
+    8%   { opacity: 0.7; }
+    11%  { opacity: 0.15; }
+    14%  { opacity: 0.9; }
+    17%  { opacity: 0.3; }
+    22%  { opacity: 1; }
+    100% { opacity: 1; }
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes rotateReverse {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(-360deg); }
+  }
+  .ring-outer { animation: rotateSlow 24s linear infinite; transform-origin: 95px 95px; }
+  .ring-inner { animation: rotateReverse 18s linear infinite; transform-origin: 95px 95px; }
+  @media (max-width: 600px) {
+    .logo-ring { width: 150px; height: 150px; }
+    .logo-wordmark { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-inner">
+
+    <div class="logo-ring" aria-hidden="true">
+      <svg viewBox="0 0 190 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <path id="outerArc" d="M 95,95 m -76,0 a 76,76 0 1,1 152,0 a 76,76 0 1,1 -152,0"/>
+          <path id="innerArc" d="M 95,95 m -58,0 a 58,58 0 1,1 116,0 a 58,58 0 1,1 -116,0"/>
+        </defs>
+        <circle cx="95" cy="95" r="85" stroke="#c5d83f" stroke-width="0.4" opacity="0.2"/>
+        <circle cx="95" cy="95" r="76" stroke="#c5d83f" stroke-width="0.8" opacity="0.45"/>
+        <g class="ring-outer" opacity="0.35" stroke="#c5d83f" stroke-width="0.6">
+          <ellipse cx="95" cy="95" rx="76" ry="30" fill="none"/>
+          <ellipse cx="95" cy="95" rx="76" ry="52" fill="none"/>
+          <ellipse cx="95" cy="95" rx="52" ry="76" fill="none"/>
+          <ellipse cx="95" cy="95" rx="30" ry="76" fill="none"/>
+          <line x1="19" y1="95" x2="171" y2="95"/>
+          <line x1="95" y1="19" x2="95" y2="171"/>
+          <line x1="41" y1="41" x2="149" y2="149"/>
+          <line x1="149" y1="41" x2="41" y2="149"/>
+        </g>
+        <g class="ring-inner" opacity="0.2" stroke="#c5d83f" stroke-width="0.5">
+          <ellipse cx="95" cy="95" rx="58" ry="22" fill="none"/>
+          <ellipse cx="95" cy="95" rx="22" ry="58" fill="none"/>
+        </g>
+        <circle cx="95" cy="95" r="58" stroke="#c5d83f" stroke-width="0.4" opacity="0.18"/>
+        <text font-family="'Orbitron', sans-serif" font-size="8.5" font-weight="700" fill="#c5d83f" letter-spacing="3.5">
+          <textPath href="#outerArc" startOffset="6%">GFLX CULT · SOUND ARCHIVES · +61 WORLDWIDE ·</textPath>
+        </text>
+        <text font-family="'Share Tech Mono', monospace" font-size="7" fill="#6b6660" letter-spacing="2.5">
+          <textPath href="#innerArc" startOffset="5%">taste across borders · taste across borders ·</textPath>
+        </text>
+        <circle cx="95" cy="95" r="3.5" fill="#c5d83f" opacity="0.5"/>
+        <circle cx="95" cy="95" r="1.5" fill="#c5d83f"/>
+      </svg>
+    </div>
+
+    <div class="logo-text-block">
+      <span class="logo-eyebrow">GFLX CULT</span>
+      <span class="logo-wordmark">Global<br>Flux</span>
+      <span class="logo-wordmark-solid">Culture</span>
+      <span class="logo-sub">Sound Archives</span>
+    </div>
+
+    <p class="tagline">
+      sounds and culture<br>from the east and the west
+    </p>
+  </div>
+
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section class="contact" id="contact">
+  <div class="contact-inner" id="contactReveal">
+    <div class="contact-rule"></div>
+    <span class="contact-label">contact</span>
+    <span class="contact-enquiries">Enquiries</span>
+    <a class="contact-email" href="mailto:enquiries.gflxculture@outlook.com">
+      enquiries.gflxculture@outlook.com
+    </a>
+    <p class="contact-geo">+61 · Worldwide</p>
+  </div>
+</section>
+
+<script>
+  const el = document.getElementById('contactReveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { el.classList.add('visible'); obs.disconnect(); }
+    });
+  }, { threshold: 0.3 });
+  obs.observe(el);
+</script>
+</body>
+</html>
